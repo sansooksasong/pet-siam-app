@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pet Siam — Boss Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --brown:   #3E1F0D;
+  --brown2:  #6B3A1F;
+  --orange:  #D94F2B;
+  --orange2: #F07040;
+  --cream:   #FDF6EE;
+  --white:   #FFFFFF;
+  --gray:    #F4EDE4;
+  --text:    #2C1507;
+  --shadow:  0 4px 20px rgba(62,31,13,.12);
+  --radius:  14px;
+  --sidebar-w: 240px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Sarabun', sans-serif; background: var(--cream); color: var(--text); }
+h1,h2,h3,h4 { font-family: 'Prompt', sans-serif; }
+
+/* ─── SCREEN ─── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; }
+
+/* ─── LOGIN ─── */
+#loginScreen {
+  background: linear-gradient(145deg, var(--brown) 0%, #5C2A10 50%, var(--orange) 100%);
+  display: flex; align-items: center; justify-content: center; min-height: 100vh;
+}
+.login-box { background: white; border-radius: 24px; padding: 44px 40px; width: 400px; box-shadow: 0 24px 80px rgba(0,0,0,.3); text-align: center; }
+.login-logo { font-size: 52px; margin-bottom: 10px; }
+.login-title { font-size: 28px; font-weight: 700; color: var(--brown); }
+.login-subtitle { font-size: 13px; color: var(--brown2); margin-bottom: 30px; }
+.form-group { margin-bottom: 16px; text-align: left; }
+.form-group label { font-size: 13px; color: var(--brown2); font-weight: 600; margin-bottom: 6px; display: block; }
+.form-control { width: 100%; padding: 13px 16px; border: 2px solid #E8D8C8; border-radius: 10px; font-family: 'Sarabun', sans-serif; font-size: 15px; outline: none; transition: .2s; }
+.form-control:focus { border-color: var(--orange); }
+.btn-login { width: 100%; padding: 15px; background: linear-gradient(135deg, var(--brown), var(--brown2)); color: white; border: none; border-radius: 10px; font-size: 17px; font-family: 'Prompt', sans-serif; font-weight: 700; cursor: pointer; margin-top: 8px; transition: .2s; }
+.btn-login:hover { opacity: .9; }
+.login-error { color: var(--orange); font-size: 13px; margin-top: 10px; }
+
+/* ─── LAYOUT ─── */
+#appScreen { display: flex; min-height: 100vh; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: var(--sidebar-w); background: var(--brown); color: white;
+  display: flex; flex-direction: column; flex-shrink: 0;
+  position: sticky; top: 0; height: 100vh;
+}
+.sidebar-brand { padding: 28px 20px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.sidebar-brand .brand-icon { font-size: 32px; }
+.sidebar-brand .brand-text { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.sidebar-brand .brand-sub { font-size: 11px; opacity: .6; }
+.sidebar-user { padding: 16px 20px; background: rgba(0,0,0,.2); display: flex; align-items: center; gap: 10px; }
+.sidebar-user .avatar { width: 38px; height: 38px; background: var(--orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+.sidebar-user .user-name { font-size: 13px; font-weight: 600; }
+.sidebar-user .user-role { font-size: 11px; opacity: .7; }
+.sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+.nav-section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; opacity: .5; padding: 12px 20px 6px; }
+.nav-link {
+  display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+  cursor: pointer; transition: .15s; border: none; background: none; color: white;
+  width: 100%; text-align: left; font-family: 'Sarabun', sans-serif; font-size: 14px; font-weight: 500;
+}
+.nav-link:hover { background: rgba(255,255,255,.08); }
+.nav-link.active { background: var(--orange); border-radius: 0 20px 20px 0; margin-right: 12px; }
+.nav-link .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+.sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.1); }
+.btn-logout { width: 100%; padding: 10px; background: rgba(255,255,255,.1); color: white; border: none; border-radius: 8px; cursor: pointer; font-family: 'Sarabun', sans-serif; font-size: 13px; transition: .2s; }
+.btn-logout:hover { background: rgba(255,255,255,.2); }
+
+/* ─── MAIN AREA ─── */
+.main-area { flex: 1; overflow-x: hidden; }
+.page-header { background: white; padding: 20px 28px; border-bottom: 1px solid #EEE4DA; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
+.page-title { font-size: 22px; font-weight: 700; color: var(--brown); }
+.page-subtitle { font-size: 13px; color: #888; margin-top: 2px; }
+.page-content { padding: 24px 28px; }
+
+/* ─── TABS ─── */
+.tab-page { display: none; }
+.tab-page.active { display: block; }
+
+/* ─── SUMMARY CARDS ─── */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi-card { background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--orange), var(--orange2)); }
+.kpi-label { font-size: 12px; color: #888; font-weight: 500; margin-bottom: 8px; }
+.kpi-value { font-family: 'Prompt', sans-serif; font-size: 26px; font-weight: 700; color: var(--brown); line-height: 1; }
+.kpi-sub { font-size: 12px; color: #aaa; margin-top: 4px; }
+.kpi-icon { position: absolute; right: 16px; top: 16px; font-size: 28px; opacity: .15; }
+
+/* ─── CHART ─── */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.chart-card { background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.chart-title { font-size: 14px; font-weight: 700; color: var(--brown); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.chart-wrap { position: relative; height: 220px; }
+
+/* ─── DATE FILTER ─── */
+.date-filter { background: white; border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.date-filter label { font-size: 13px; color: var(--brown2); font-weight: 600; }
+.date-input { padding: 8px 12px; border: 1.5px solid #E8D8C8; border-radius: 8px; font-family: 'Sarabun', sans-serif; font-size: 13px; outline: none; }
+.date-input:focus { border-color: var(--orange); }
+.period-btns { display: flex; gap: 6px; }
+.period-btn { padding: 7px 14px; border: 1.5px solid #E8D8C8; border-radius: 8px; background: white; cursor: pointer; font-family: 'Sarabun', sans-serif; font-size: 12px; transition: .15s; }
+.period-btn:hover, .period-btn.active { border-color: var(--orange); background: #FFF3EF; color: var(--orange); font-weight: 600; }
+
+/* ─── TABLE ─── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { background: var(--cream); padding: 10px 14px; text-align: left; font-weight: 600; color: var(--brown2); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+.data-table td { padding: 10px 14px; border-bottom: 1px solid #F4EDE4; }
+.data-table tr:hover td { background: #FFFBF8; }
+.data-table .num { text-align: right; font-family: 'Prompt', sans-serif; font-weight: 600; color: var(--orange); }
+
+/* ─── RANK BADGE ─── */
+.rank { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 12px; font-weight: 700; }
+.rank-1 { background: #FFD700; color: #7A5800; }
+.rank-2 { background: #C0C0C0; color: #555; }
+.rank-3 { background: #CD7F32; color: white; }
+.rank-n { background: var(--gray); color: var(--brown2); }
+
+/* ─── ORDER LIST ─── */
+.order-row {
+  background: white; border-radius: 10px; padding: 14px 18px;
+  margin-bottom: 10px; box-shadow: 0 2px 8px rgba(62,31,13,.07);
+  display: flex; align-items: center; gap: 14px; cursor: pointer; transition: .2s;
+}
+.order-row:hover { transform: translateX(4px); }
+.order-main { flex: 1; }
+.order-id { font-weight: 700; font-size: 14px; color: var(--brown); }
+.order-meta { font-size: 12px; color: #888; margin-top: 2px; }
+.order-amount { font-family: 'Prompt', sans-serif; font-size: 18px; font-weight: 700; color: var(--orange); }
+
+/* ─── STATUS ─── */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-received   { background: #EBF5FB; color: #2980B9; }
+.badge-shipped    { background: #EAF7EA; color: #27AE60; }
+.badge-invoiced   { background: #FEF9E7; color: #D68910; }
+.badge-collected  { background: #F4ECF7; color: #8E44AD; }
+.badge-done       { background: #E8F8F5; color: #1ABC9C; }
+
+/* ─── PRODUCT MANAGEMENT ─── */
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.product-card { background: white; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.product-card-name { font-weight: 700; font-size: 14px; color: var(--brown); margin-bottom: 4px; }
+.product-card-cat { font-size: 11px; color: #aaa; margin-bottom: 8px; }
+.product-card-price { font-size: 20px; font-weight: 700; color: var(--orange); font-family: 'Prompt', sans-serif; }
+.product-card-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+/* ─── BTN ─── */
+.btn { padding: 9px 18px; border-radius: 9px; font-family: 'Sarabun', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: .2s; display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: linear-gradient(135deg, var(--orange), var(--orange2)); color: white; }
+.btn-secondary { background: var(--gray); color: var(--brown); }
+.btn-danger { background: #FFEBEB; color: #E74C3C; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-block { width: 100%; justify-content: center; }
+
+/* ─── MODAL ─── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.active { display: flex; }
+.modal-box { background: white; border-radius: 20px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; padding: 28px; animation: popIn .2s ease; }
+@keyframes popIn { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-title { font-size: 18px; font-weight: 700; color: var(--brown); margin-bottom: 20px; }
+.form-group { margin-bottom: 14px; }
+.form-group label { font-size: 13px; color: var(--brown2); font-weight: 600; margin-bottom: 6px; display: block; }
+.modal-footer { display: flex; gap: 10px; margin-top: 20px; }
+
+/* ─── PAYMENT PIE ─── */
+.payment-split { display: flex; gap: 16px; margin-bottom: 24px; }
+.pay-card { flex: 1; background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); text-align: center; }
+.pay-card .pay-icon { font-size: 36px; margin-bottom: 8px; }
+.pay-card .pay-label { font-size: 13px; color: #888; }
+.pay-card .pay-value { font-family: 'Prompt', sans-serif; font-size: 22px; font-weight: 700; color: var(--brown); margin-top: 4px; }
+.pay-card .pay-pct { font-size: 12px; color: var(--orange); font-weight: 600; }
+
+/* ─── MISC ─── */
+.empty-state { text-align: center; padding: 60px 20px; }
+.empty-icon { font-size: 56px; margin-bottom: 12px; }
+.empty-text { color: #aaa; font-size: 14px; }
+.section-card { background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; }
+.section-card-title { font-size: 15px; font-weight: 700; color: var(--brown); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.search-filter { display: flex; gap: 10px; align-items: center; }
+.search-input { padding: 9px 14px; border: 1.5px solid #E8D8C8; border-radius: 8px; font-family: 'Sarabun', sans-serif; font-size: 13px; outline: none; width: 200px; }
+.search-input:focus { border-color: var(--orange); }
+.select-filter { padding: 9px 12px; border: 1.5px solid #E8D8C8; border-radius: 8px; font-family: 'Sarabun', sans-serif; font-size: 13px; outline: none; background: white; }
+.toast { position: fixed; top: 24px; right: 24px; background: #333; color: white; padding: 12px 20px; border-radius: 10px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity .3s; box-shadow: 0 4px 20px rgba(0,0,0,.2); }
+.toast.show { opacity: 1; }
+.steps-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.step-pill { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1.5px solid #E8D8C8; background: white; transition: .15s; }
+.step-pill.active { background: var(--orange); color: white; border-color: var(--orange); }
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .payment-split { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-box">
+    <div class="login-logo">🐾</div>
+    <div class="login-title">Pet Siam</div>
+    <div class="login-subtitle">Boss Dashboard · ระบบจัดการและรายงาน</div>
+    <div class="form-group">
+      <label>ชื่อผู้ใช้</label>
+      <input type="text" id="loginUser" class="form-control" placeholder="boss" value="boss">
+    </div>
+    <div class="form-group">
+      <label>รหัสผ่าน</label>
+      <input type="password" id="loginPass" class="form-control" placeholder="รหัสผ่าน" value="boss1234">
+    </div>
+    <button class="btn-login" onclick="doLogin()">เข้าสู่ระบบ (เถ้าแก่)</button>
+    <div id="loginError" class="login-error"></div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="appScreen" class="screen">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🐾</div>
+      <div>
+        <div class="brand-text">Pet Siam</div>
+        <div class="brand-sub">Boss Dashboard</div>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="sideAvatar">B</div>
+      <div>
+        <div class="user-name" id="sideUserName">เถ้าแก่</div>
+        <div class="user-role">🔑 ผู้ดูแลระบบ</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-title">ภาพรวม</div>
+      <button class="nav-link active" onclick="switchPage('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-link" onclick="switchPage('orders')" id="nav-orders">
+        <span class="nav-icon">📋</span> ออเดอร์ทั้งหมด
+      </button>
+      <div class="nav-section-title">รายงาน</div>
+      <button class="nav-link" onclick="switchPage('report-product')" id="nav-report-product">
+        <span class="nav-icon">📦</span> ยอดขายรายสินค้า
+      </button>
+      <button class="nav-link" onclick="switchPage('report-customer')" id="nav-report-customer">
+        <span class="nav-icon">🏪</span> ยอดขายรายลูกค้า
+      </button>
+      <button class="nav-link" onclick="switchPage('report-sales')" id="nav-report-sales">
+        <span class="nav-icon">👤</span> ยอดขายรายเซลล์
+      </button>
+      <button class="nav-link" onclick="switchPage('report-payment')" id="nav-report-payment">
+        <span class="nav-icon">💳</span> สรุปการชำระเงิน
+      </button>
+      <div class="nav-section-title">จัดการ</div>
+      <button class="nav-link" onclick="switchPage('products')" id="nav-products">
+        <span class="nav-icon">🛍️</span> จัดการสินค้า
+      </button>
+      <button class="nav-link" onclick="switchPage('customers')" id="nav-customers">
+        <span class="nav-icon">🏘️</span> จัดการลูกค้า
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="doLogout()">⎋ ออกจากระบบ</button>
+    </div>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+    
+    <!-- ─── DASHBOARD ─── -->
+    <div id="dashboard" class="tab-page active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">📊 Dashboard</div>
+          <div class="page-subtitle" id="dashDateLabel">ภาพรวมธุรกิจ</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="period-btn active" onclick="setDashPeriod(0,this)">วันนี้</button>
+          <button class="period-btn" onclick="setDashPeriod(7,this)">7 วัน</button>
+          <button class="period-btn" onclick="setDashPeriod(30,this)">30 วัน</button>
+          <button class="period-btn" onclick="setDashPeriod(90,this)">90 วัน</button>
+        </div>
+      </div>
+      <div class="page-content">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">ยอดขายรวม</div>
+            <div class="kpi-value" id="kpiRevenue">฿0</div>
+            <div class="kpi-sub">เฉพาะออเดอร์เสร็จสิ้น</div>
+            <div class="kpi-icon">💰</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ออเดอร์ทั้งหมด</div>
+            <div class="kpi-value" id="kpiOrders">0</div>
+            <div class="kpi-sub" id="kpiOrdersSub">–</div>
+            <div class="kpi-icon">📋</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">เงินสด</div>
+            <div class="kpi-value" id="kpiCash">฿0</div>
+            <div class="kpi-sub">ยอดชำระสด</div>
+            <div class="kpi-icon">💵</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">โอนเงิน</div>
+            <div class="kpi-value" id="kpiTransfer">฿0</div>
+            <div class="kpi-sub">ยอดชำระโอน</div>
+            <div class="kpi-icon">📱</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">รอดำเนินการ</div>
+            <div class="kpi-value" id="kpiPending">0</div>
+            <div class="kpi-sub">ออเดอร์ค้างอยู่</div>
+            <div class="kpi-icon">⏳</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">เสร็จสิ้น</div>
+            <div class="kpi-value" id="kpiDone">0</div>
+            <div class="kpi-sub">ออเดอร์สำเร็จ</div>
+            <div class="kpi-icon">✅</div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-title">🔄 สถานะออเดอร์</div>
+            <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">💳 รูปแบบการชำระเงิน</div>
+            <div class="chart-wrap"><canvas id="paymentChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ORDERS ─── -->
+    <div id="orders" class="tab-page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">📋 ออเดอร์ทั้งหมด</div>
+          <div class="page-subtitle">ติดตามสถานะออเดอร์จากทีมขาย</div>
+        </div>
+      </div>
+      <div class="page-content">
+        <div class="section-card">
+          <div class="section-header">
+            <div class="search-filter">
+              <input type="text" class="search-input" id="orderSearch" placeholder="ค้นหาออเดอร์/ลูกค้า..." oninput="renderOrders()">
+              <select class="select-filter" id="orderSalesFilter" onchange="renderOrders()">
+                <option value="">พนักงานทุกคน</option>
+              </select>
+            </div>
+          </div>
+          <div class="steps-row">
+            <button class="step-pill active" onclick="setOrderFilter('all',this)">ทั้งหมด</button>
+            <button class="step-pill" onclick="setOrderFilter('รับออเดอร์',this)">📥 รับออเดอร์</button>
+            <button class="step-pill" onclick="setOrderFilter('ส่งสินค้า',this)">🚚 ส่งสินค้า</button>
+            <button class="step-pill" onclick="setOrderFilter('วางบิล',this)">📄 วางบิล</button>
+            <button class="step-pill" onclick="setOrderFilter('เก็บเงิน',this)">💰 เก็บเงิน</button>
+            <button class="step-pill" onclick="setOrderFilter('เสร็จสิ้น',this)">✅ เสร็จสิ้น</button>
+          </div>
+          <div id="ordersList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── REPORT: PRODUCT ─── -->
+    <div id="report-product" class="tab-page">
+      <div class="page-header">
+        <div class="page-title">📦 ยอดขายรายสินค้า</div>
+      </div>
+      <div class="page-content">
+        <div class="date-filter">
+          <label>ช่วงวันที่:</label>
+          <input type="date" id="rpStart" class="date-input">
+          <span style="color:#aaa">–</span>
+          <input type="date" id="rpEnd" class="date-input">
+          <button class="btn btn-primary btn-sm" onclick="loadReportProduct()">🔍 ดูรายงาน</button>
+        </div>
+        <div class="section-card">
+          <div class="section-card-title">📊 Top สินค้าขายดี</div>
+          <div id="productReportTable"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── REPORT: CUSTOMER ─── -->
+    <div id="report-customer" class="tab-page">
+      <div class="page-header">
+        <div class="page-title">🏪 ยอดขายรายลูกค้า</div>
+      </div>
+      <div class="page-content">
+        <div class="date-filter">
+          <label>ช่วงวันที่:</label>
+          <input type="date" id="rcStart" class="date-input">
+          <span style="color:#aaa">–</span>
+          <input type="date" id="rcEnd" class="date-input">
+          <button class="btn btn-primary btn-sm" onclick="loadReportCustomer()">🔍 ดูรายงาน</button>
+        </div>
+        <div class="section-card">
+          <div class="section-card-title">🏆 ลูกค้า Top</div>
+          <div id="customerReportTable"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── REPORT: SALES ─── -->
+    <div id="report-sales" class="tab-page">
+      <div class="page-header">
+        <div class="page-title">👤 ยอดขายรายเซลล์</div>
+      </div>
+      <div class="page-content">
+        <div class="date-filter">
+          <label>ช่วงวันที่:</label>
+          <input type="date" id="rsStart" class="date-input">
+          <span style="color:#aaa">–</span>
+          <input type="date" id="rsEnd" class="date-input">
+          <button class="btn btn-primary btn-sm" onclick="loadReportSales()">🔍 ดูรายงาน</button>
+        </div>
+        <div class="section-card">
+          <div class="section-card-title">🏅 ผลงานพนักงานขาย</div>
+          <div id="salesReportTable"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── REPORT: PAYMENT ─── -->
+    <div id="report-payment" class="tab-page">
+      <div class="page-header">
+        <div class="page-title">💳 สรุปการชำระเงิน</div>
+      </div>
+      <div class="page-content">
+        <div class="date-filter">
+          <label>ช่วงวันที่:</label>
+          <input type="date" id="rpmStart" class="date-input">
+          <span style="color:#aaa">–</span>
+          <input type="date" id="rpmEnd" class="date-input">
+          <button class="btn btn-primary btn-sm" onclick="loadReportPayment()">🔍 ดูรายงาน</button>
+        </div>
+        <div id="paymentSummary"></div>
+      </div>
+    </div>
+
+    <!-- ─── PRODUCTS MGMT ─── -->
+    <div id="products" class="tab-page">
+      <div class="page-header">
+        <div class="page-title">🛍️ จัดการสินค้า</div>
+      </div>
+      <div class="page-content">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div class="search-filter">
+            <input type="text" class="search-input" id="productSearch" placeholder="ค้นหาสินค้า..." oninput="renderProducts()">
+            <select class="select-filter" id="productCatFilter" onchange="renderProducts()">
+              <option value="">ทุกหมวด</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="openProductModal()">+ เพิ่มสินค้า</button>
+        </div>
+        <div id="productGrid"></div>
+      </div>
+    </div>
+
+    <!-- ─── CUSTOMERS MGMT ─── -->
+    <div id="customers" class="tab-page">
+      <div class="page-header">
+        <div class="page-title">🏘️ จัดการลูกค้า</div>
+      </div>
+      <div class="page-content">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <input type="text" class="search-input" id="customerSearch" placeholder="ค้นหาลูกค้า..." oninput="renderCustomersPage()">
+          <button class="btn btn-primary" onclick="openCustomerModal()">+ เพิ่มลูกค้า</button>
+        </div>
+        <div class="section-card">
+          <table class="data-table" id="customersTable">
+            <thead><tr>
+              <th>รหัส</th><th>ชื่อร้าน</th><th>ผู้ติดต่อ</th>
+              <th>โทร</th><th>เครดิต</th><th>จัดการ</th>
+            </tr></thead>
+            <tbody id="customersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-area -->
+</div><!-- end appScreen -->
+
+<!-- ═══════════ PRODUCT MODAL ═══════════ -->
+<div id="productModal" class="modal-overlay">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="modal-title" id="productModalTitle">เพิ่มสินค้า</div>
+      <button onclick="closeModal('productModal')" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999">✕</button>
+    </div>
+    <div class="form-group"><label>หมวดหลัก *</label><input type="text" id="pCategory" class="form-control" placeholder="Pet Food"></div>
+    <div class="form-group"><label>หมวดย่อย</label><input type="text" id="pSubcategory" class="form-control" placeholder="Dog Food"></div>
+    <div class="form-group"><label>ชื่อสินค้า *</label><input type="text" id="pName" class="form-control" placeholder="ชื่อสินค้า"></div>
+    <div class="form-group"><label>ราคา (บาท) *</label><input type="number" id="pPrice" class="form-control" placeholder="0.00"></div>
+    <div class="form-group"><label>หน่วย *</label><input type="text" id="pUnit" class="form-control" placeholder="ชิ้น / ถุง / กระสอบ"></div>
+    <input type="hidden" id="pId">
+    <div class="modal-footer">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('productModal')">ยกเลิก</button>
+      <button class="btn btn-primary" style="flex:2" onclick="saveProduct()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ CUSTOMER MODAL ═══════════ -->
+<div id="customerModal" class="modal-overlay">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="modal-title" id="customerModalTitle">เพิ่มลูกค้า</div>
+      <button onclick="closeModal('customerModal')" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999">✕</button>
+    </div>
+    <div class="form-group"><label>ชื่อร้าน *</label><input type="text" id="cName" class="form-control"></div>
+    <div class="form-group"><label>ชื่อผู้ติดต่อ</label><input type="text" id="cContact" class="form-control"></div>
+    <div class="form-group"><label>เบอร์โทร</label><input type="text" id="cPhone" class="form-control"></div>
+    <div class="form-group"><label>ที่อยู่</label><input type="text" id="cAddress" class="form-control"></div>
+    <div class="form-group"><label>เลขผู้เสียภาษี</label><input type="text" id="cTaxId" class="form-control"></div>
+    <div class="form-group"><label>เครดิต (วัน)</label><input type="number" id="cCredit" class="form-control" value="30"></div>
+    <input type="hidden" id="cId">
+    <div class="modal-footer">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('customerModal')">ยกเลิก</button>
+      <button class="btn btn-primary" style="flex:2" onclick="saveCustomer()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ORDER DETAIL MODAL ═══════════ -->
+<div id="orderModal" class="modal-overlay">
+  <div class="modal-box" style="max-width:600px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="modal-title" id="orderModalTitle">รายละเอียดออเดอร์</div>
+      <button onclick="closeModal('orderModal')" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999">✕</button>
+    </div>
+    <div id="orderModalContent"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzrJzU-G4ghgJY_cozw8S0HEMqNlE1w1Iknv-oXeqb3Ai7SUEAvmQyzJitL1L7Ridqxlw/exec';
+
+let currentUser = null;
+let allProducts = [], allCustomers = [], allOrders = [];
+let orderFilterStatus = 'all';
+let statusChart = null, paymentChart = null;
+
+// ═══════ API ═══════
+async function api(params) {
+  try {
+    const res = await fetch(API_URL + '?' + new URLSearchParams(params).toString());
+    return await res.json();
+  } catch(e) { return { success: false, message: e.message }; }
+}
+
+// ═══════ AUTH ═══════
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const r = await api({ action: 'login', username: u, password: p });
+  if (r.success) {
+    if (r.user.role !== 'boss') { document.getElementById('loginError').textContent = 'แอปนี้สำหรับเถ้าแก่เท่านั้น'; return; }
+    currentUser = r.user;
+    localStorage.setItem('psBossUser', JSON.stringify(currentUser));
+    initApp();
+  } else {
+    document.getElementById('loginError').textContent = r.message;
+  }
+}
+
+function doLogout() {
+  if (!confirm('ออกจากระบบ?')) return;
+  currentUser = null;
+  localStorage.removeItem('psBossUser');
+  document.getElementById('loginScreen').classList.add('active');
+  document.getElementById('appScreen').classList.remove('active');
+}
+
+async function initApp() {
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('appScreen').classList.add('active');
+  document.getElementById('sideUserName').textContent = currentUser.name;
+  document.getElementById('sideAvatar').textContent = currentUser.name[0];
+  
+  await Promise.all([loadProducts(), loadCustomers(), loadOrders()]);
+  setDashPeriod(30, document.querySelectorAll('.period-btn')[2]);
+  buildOrderSalesFilter();
+  buildProductCatFilter();
+  
+  // Set default dates for reports
+  const today = new Date().toISOString().split('T')[0];
+  const monthAgo = new Date(Date.now() - 30*86400000).toISOString().split('T')[0];
+  ['rpStart','rcStart','rsStart','rpmStart'].forEach(id => document.getElementById(id).value = monthAgo);
+  ['rpEnd','rcEnd','rsEnd','rpmEnd'].forEach(id => document.getElementById(id).value = today);
+}
+
+// ═══════ NAVIGATION ═══════
+function switchPage(page) {
+  document.querySelectorAll('.tab-page').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  document.getElementById('nav-' + page)?.classList.add('active');
+  
+  if (page === 'products') renderProducts();
+  if (page === 'customers') renderCustomersPage();
+  if (page === 'orders') renderOrders();
+  if (page === 'report-product') loadReportProduct();
+  if (page === 'report-customer') loadReportCustomer();
+  if (page === 'report-sales') loadReportSales();
+  if (page === 'report-payment') loadReportPayment();
+}
+
+// ═══════ LOAD DATA ═══════
+async function loadProducts() {
+  const r = await api({ action: 'getProducts' });
+  if (r.success) allProducts = r.products;
+}
+async function loadCustomers() {
+  const r = await api({ action: 'getCustomers' });
+  if (r.success) allCustomers = r.customers;
+}
+async function loadOrders() {
+  const r = await api({ action: 'getOrders', salesId: '', role: 'boss' });
+  if (r.success) allOrders = r.orders;
+}
+
+// ═══════ DASHBOARD ═══════
+async function setDashPeriod(days, btn) {
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  btn?.classList.add('active');
+  
+  const end = new Date();
+  const start = days === 0 ? new Date(end.toDateString()) : new Date(end - days * 86400000);
+  
+  const r = await api({
+    action: 'getSummaryReport',
+    startDate: start.toISOString().split('T')[0],
+    endDate: end.toISOString().split('T')[0]
+  });
+  
+  if (!r.success) return;
+  const s = r.summary;
+  
+  document.getElementById('kpiRevenue').textContent = '฿' + fmtNum(s.totalRevenue);
+  document.getElementById('kpiOrders').textContent = s.totalOrders;
+  document.getElementById('kpiOrdersSub').textContent = `เสร็จ ${s.completedOrders} · ค้าง ${s.pendingOrders}`;
+  document.getElementById('kpiCash').textContent = '฿' + fmtNum(s.cashRevenue);
+  document.getElementById('kpiTransfer').textContent = '฿' + fmtNum(s.transferRevenue);
+  document.getElementById('kpiPending').textContent = s.pendingOrders;
+  document.getElementById('kpiDone').textContent = s.completedOrders;
+  
+  drawStatusChart(s.statusCount);
+  drawPaymentChart(s.cashRevenue, s.transferRevenue);
+}
+
+function drawStatusChart(statusCount) {
+  const ctx = document.getElementById('statusChart').getContext('2d');
+  if (statusChart) statusChart.destroy();
+  const labels = Object.keys(statusCount);
+  const data = Object.values(statusCount);
+  statusChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{ data, backgroundColor: ['#3498DB','#27AE60','#F39C12','#9B59B6','#1ABC9C','#E74C3C'], borderWidth: 2 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun', size: 11 }, padding: 12 } } } }
+  });
+}
+
+function drawPaymentChart(cash, transfer) {
+  const ctx = document.getElementById('paymentChart').getContext('2d');
+  if (paymentChart) paymentChart.destroy();
+  paymentChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['เงินสด', 'โอนเงิน'],
+      datasets: [{ data: [cash, transfer], backgroundColor: ['#27AE60', '#3498DB'], borderWidth: 2 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun', size: 12 }, padding: 16 } } } }
+  });
+}
+
+// ═══════ ORDERS ═══════
+function buildOrderSalesFilter() {
+  const sel = document.getElementById('orderSalesFilter');
+  const sales = [...new Set(allOrders.map(o => JSON.stringify({ id: o.salesId, name: o.salesName })))];
+  sel.innerHTML = '<option value="">พนักงานทุกคน</option>' + sales.map(s => {
+    const obj = JSON.parse(s);
+    return `<option value="${obj.id}">${obj.name}</option>`;
+  }).join('');
+}
+
+function setOrderFilter(status, btn) {
+  orderFilterStatus = status;
+  document.querySelectorAll('.step-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderOrders();
+}
+
+function renderOrders() {
+  const search = document.getElementById('orderSearch')?.value.toLowerCase() || '';
+  const salesId = document.getElementById('orderSalesFilter')?.value || '';
+  
+  let list = allOrders;
+  if (orderFilterStatus !== 'all') list = list.filter(o => o.status === orderFilterStatus);
+  if (salesId) list = list.filter(o => o.salesId === salesId);
+  if (search) list = list.filter(o => o.orderId.toLowerCase().includes(search) || o.customerName.toLowerCase().includes(search));
+  
+  const container = document.getElementById('ordersList');
+  if (!list.length) { container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">ไม่มีออเดอร์</div></div>'; return; }
+  
+  container.innerHTML = list.map(o => `
+    <div class="order-row" onclick="openOrderDetail('${o.orderId}')">
+      <div class="order-main">
+        <div class="order-id">${o.orderId}</div>
+        <div class="order-meta">🏪 ${o.customerName} · 👤 ${o.salesName} · 📅 ${fmtDate(o.orderDate)}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="order-amount">฿${fmtNum(o.totalAmount)}</div>
+        <span class="${statusClass(o.status)}">${o.status}</span>
+        <div style="font-size:11px;color:#aaa;margin-top:2px">${o.paymentMethod}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function openOrderDetail(orderId) {
+  const r = await api({ action: 'getOrderDetail', orderId });
+  if (!r.success) return;
+  const o = r.order;
+  
+  document.getElementById('orderModalTitle').textContent = o.orderId;
+  
+  const statuses = ['รับออเดอร์','ส่งสินค้า','วางบิล','เก็บเงิน','เสร็จสิ้น'];
+  const curIdx = statuses.indexOf(o.status);
+  const stepsHTML = statuses.map((s, i) => {
+    const icons = ['📥','🚚','📄','💰','✅'];
+    const cls = i < curIdx ? 'done' : i === curIdx ? 'current' : '';
+    return `<div style="text-align:center;min-width:70px">
+      <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+        margin:0 auto;font-size:16px;
+        ${i < curIdx ? 'background:var(--orange);' : i === curIdx ? 'background:var(--cream);border:2px solid var(--orange)' : 'background:white;border:2px solid #ddd'}">
+        ${icons[i]}</div>
+      <div style="font-size:10px;margin-top:4px;color:${i <= curIdx ? 'var(--orange)' : '#aaa'};font-weight:${i <= curIdx ? '600' : '400'}">${s}</div>
+    </div>`;
+  }).join('<div style="flex:1;height:2px;background:#eee;margin-top:18px"></div>');
+  
+  document.getElementById('orderModalContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;font-size:13px">
+      <div>🏪 <b>${o.customerName}</b></div>
+      <div>👤 ${o.salesName}</div>
+      <div>📅 ${fmtDate(o.orderDate)}</div>
+      <div>${o.paymentMethod === 'เงินสด' ? '💵' : '📱'} ${o.paymentMethod}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0;overflow-x:auto;padding:8px 0;margin-bottom:16px">${stepsHTML}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px">
+      <thead style="background:var(--cream)">
+        <tr><th style="padding:7px 10px;text-align:left">สินค้า</th>
+            <th style="padding:7px 10px;text-align:center">จำนวน</th>
+            <th style="padding:7px 10px;text-align:right">ราคา</th>
+            <th style="padding:7px 10px;text-align:right">รวม</th></tr>
+      </thead>
+      <tbody>${o.items.map(item => `
+        <tr><td style="padding:6px 10px">${item.productName}</td>
+            <td style="padding:6px 10px;text-align:center">${item.quantity} ${item.unit}</td>
+            <td style="padding:6px 10px;text-align:right">฿${fmtNum(item.unitPrice)}</td>
+            <td style="padding:6px 10px;text-align:right;font-weight:700;color:var(--orange)">฿${fmtNum(item.totalPrice)}</td></tr>
+      `).join('')}</tbody>
+    </table>
+    <div style="text-align:right;font-size:22px;font-weight:700;color:var(--orange);font-family:'Prompt',sans-serif">
+      รวม ฿${fmtNum(o.totalAmount)}
+    </div>
+    ${o.note ? `<div style="font-size:12px;color:#888;margin-top:8px">📝 ${o.note}</div>` : ''}
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <select id="statusSelect" style="flex:1;padding:10px;border:2px solid #E8D8C8;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:13px;outline:none">
+        ${statuses.map(s => `<option value="${s}" ${s===o.status?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <button class="btn btn-primary" onclick="changeStatus('${o.orderId}')">อัพเดทสถานะ</button>
+    </div>
+  `;
+  openModal('orderModal');
+}
+
+async function changeStatus(orderId) {
+  const status = document.getElementById('statusSelect').value;
+  const r = await api({ action: 'updateOrderStatus', orderId, status });
+  if (r.success) {
+    showToast('✅ อัพเดทสถานะแล้ว');
+    await loadOrders();
+    renderOrders();
+    closeModal('orderModal');
+  }
+}
+
+// ═══════ REPORTS ═══════
+async function loadReportProduct() {
+  const s = document.getElementById('rpStart').value;
+  const e = document.getElementById('rpEnd').value;
+  const r = await api({ action: 'getSalesByProduct', startDate: s, endDate: e });
+  if (!r.success) return;
+  
+  const container = document.getElementById('productReportTable');
+  if (!r.products.length) { container.innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">ไม่มีข้อมูล</div></div>'; return; }
+  
+  container.innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>ลำดับ</th><th>รหัส</th><th>ชื่อสินค้า</th><th>จำนวนขาย</th><th class="num">ยอดขาย</th></tr></thead>
+      <tbody>${r.products.slice(0,50).map((p, i) => `
+        <tr>
+          <td><span class="rank ${rankClass(i)}">${i+1}</span></td>
+          <td style="color:#aaa;font-size:11px">${p.productId}</td>
+          <td>${p.productName}</td>
+          <td>${fmtNum(p.totalQty)}</td>
+          <td class="num">฿${fmtNum(p.totalAmount)}</td>
+        </tr>
+      `).join('')}</tbody>
+    </table>`;
+}
+
+async function loadReportCustomer() {
+  const s = document.getElementById('rcStart').value;
+  const e = document.getElementById('rcEnd').value;
+  const r = await api({ action: 'getSalesByCustomer', startDate: s, endDate: e });
+  if (!r.success) return;
+  
+  const container = document.getElementById('customerReportTable');
+  if (!r.customers.length) { container.innerHTML = '<div class="empty-state"><div class="empty-icon">🏪</div><div class="empty-text">ไม่มีข้อมูล</div></div>'; return; }
+  
+  container.innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>ลำดับ</th><th>ชื่อร้าน</th><th>จำนวนออเดอร์</th><th class="num">ยอดซื้อรวม</th></tr></thead>
+      <tbody>${r.customers.map((c, i) => `
+        <tr>
+          <td><span class="rank ${rankClass(i)}">${i+1}</span></td>
+          <td>${c.customerName}</td>
+          <td>${c.totalOrders} ออเดอร์</td>
+          <td class="num">฿${fmtNum(c.totalAmount)}</td>
+        </tr>
+      `).join('')}</tbody>
+    </table>`;
+}
+
+async function loadReportSales() {
+  const s = document.getElementById('rsStart').value;
+  const e = document.getElementById('rsEnd').value;
+  const r = await api({ action: 'getSalesBySales', startDate: s, endDate: e });
+  if (!r.success) return;
+  
+  const container = document.getElementById('salesReportTable');
+  container.innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>ลำดับ</th><th>พนักงาน</th><th>จำนวนออเดอร์</th><th class="num">ยอดขายรวม</th></tr></thead>
+      <tbody>${(r.sales || []).map((s, i) => `
+        <tr>
+          <td><span class="rank ${rankClass(i)}">${i+1}</span></td>
+          <td>${s.salesName}</td>
+          <td>${s.totalOrders} ออเดอร์</td>
+          <td class="num">฿${fmtNum(s.totalAmount)}</td>
+        </tr>
+      `).join('')}</tbody>
+    </table>`;
+}
+
+async function loadReportPayment() {
+  const s = document.getElementById('rpmStart').value;
+  const e = document.getElementById('rpmEnd').value;
+  const r = await api({ action: 'getPaymentSummary', startDate: s, endDate: e });
+  if (!r.success) return;
+  
+  const cashPct = r.total > 0 ? Math.round(r.cash / r.total * 100) : 0;
+  const tfPct = 100 - cashPct;
+  
+  document.getElementById('paymentSummary').innerHTML = `
+    <div class="payment-split">
+      <div class="pay-card">
+        <div class="pay-icon">💵</div>
+        <div class="pay-label">เงินสด</div>
+        <div class="pay-value">฿${fmtNum(r.cash)}</div>
+        <div class="pay-pct">${cashPct}% ของยอดรวม</div>
+      </div>
+      <div class="pay-card">
+        <div class="pay-icon">📱</div>
+        <div class="pay-label">โอนเงิน</div>
+        <div class="pay-value">฿${fmtNum(r.transfer)}</div>
+        <div class="pay-pct">${tfPct}% ของยอดรวม</div>
+      </div>
+    </div>
+    <div class="section-card" style="text-align:center">
+      <div style="font-size:13px;color:#888;margin-bottom:6px">ยอดรวมทั้งหมด</div>
+      <div style="font-family:'Prompt',sans-serif;font-size:36px;font-weight:700;color:var(--orange)">฿${fmtNum(r.total)}</div>
+    </div>
+  `;
+}
+
+// ═══════ PRODUCTS MGMT ═══════
+function buildProductCatFilter() {
+  const cats = [...new Set(allProducts.map(p => p.category))];
+  const sel = document.getElementById('productCatFilter');
+  sel.innerHTML = '<option value="">ทุกหมวด</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function renderProducts() {
+  const search = document.getElementById('productSearch').value.toLowerCase();
+  const cat = document.getElementById('productCatFilter').value;
+  let list = allProducts;
+  if (cat) list = list.filter(p => p.category === cat);
+  if (search) list = list.filter(p => p.productName.toLowerCase().includes(search) || p.productId.toLowerCase().includes(search));
+  
+  const container = document.getElementById('productGrid');
+  if (!list.length) { container.innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">ไม่พบสินค้า</div></div>'; return; }
+  
+  container.innerHTML = `<div class="product-grid">${list.map(p => `
+    <div class="product-card">
+      <div class="product-card-name">${p.productName}</div>
+      <div class="product-card-cat">${p.category} › ${p.subcategory}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="product-card-price">฿${fmtNum(p.price)}</div>
+        <div style="font-size:11px;color:#aaa">/${p.unit}</div>
+      </div>
+      <div style="font-size:11px;color:#bbb;margin-bottom:8px">${p.productId}</div>
+      <div class="product-card-actions">
+        <button class="btn btn-secondary btn-sm" style="flex:1" onclick="openProductModal('${p.productId}')">✏️ แก้ไข</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.productId}')">🗑️</button>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function openProductModal(productId) {
+  ['pCategory','pSubcategory','pName','pPrice','pUnit'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('pId').value = '';
+  
+  if (productId) {
+    const p = allProducts.find(x => x.productId === productId);
+    if (p) {
+      document.getElementById('productModalTitle').textContent = 'แก้ไขสินค้า';
+      document.getElementById('pId').value = p.productId;
+      document.getElementById('pCategory').value = p.category;
+      document.getElementById('pSubcategory').value = p.subcategory;
+      document.getElementById('pName').value = p.productName;
+      document.getElementById('pPrice').value = p.price;
+      document.getElementById('pUnit').value = p.unit;
+    }
+  } else {
+    document.getElementById('productModalTitle').textContent = 'เพิ่มสินค้า';
+  }
+  openModal('productModal');
+}
+
+async function saveProduct() {
+  const name = document.getElementById('pName').value.trim();
+  const price = document.getElementById('pPrice').value;
+  const unit = document.getElementById('pUnit').value.trim();
+  const cat = document.getElementById('pCategory').value.trim();
+  if (!name || !price || !unit || !cat) { showToast('⚠️ กรุณากรอกข้อมูลให้ครบ'); return; }
+  
+  const params = {
+    productName: name, price, unit, category: cat,
+    subcategory: document.getElementById('pSubcategory').value
+  };
+  
+  const id = document.getElementById('pId').value;
+  params.action = id ? 'updateProduct' : 'addProduct';
+  if (id) params.productId = id;
+  
+  const r = await api(params);
+  if (r.success) {
+    showToast('✅ ' + r.message);
+    closeModal('productModal');
+    await loadProducts();
+    buildProductCatFilter();
+    renderProducts();
+  } else {
+    showToast('❌ ' + r.message);
+  }
+}
+
+async function deleteProduct(productId) {
+  if (!confirm('ลบสินค้านี้?')) return;
+  const r = await api({ action: 'deleteProduct', productId });
+  if (r.success) {
+    showToast('✅ ลบสินค้าแล้ว');
+    await loadProducts();
+    renderProducts();
+  }
+}
+
+// ═══════ CUSTOMERS MGMT ═══════
+function renderCustomersPage() {
+  const search = document.getElementById('customerSearch').value.toLowerCase();
+  let list = allCustomers;
+  if (search) list = list.filter(c => c.customerName.toLowerCase().includes(search) || (c.phone||'').includes(search));
+  
+  document.getElementById('customersBody').innerHTML = list.map(c => `
+    <tr>
+      <td style="font-size:11px;color:#aaa">${c.customerId}</td>
+      <td style="font-weight:600">${c.customerName}</td>
+      <td>${c.contactName || '-'}</td>
+      <td>${c.phone || '-'}</td>
+      <td>${c.creditDays} วัน</td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="openCustomerModal('${c.customerId}')">✏️</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openCustomerModal(customerId) {
+  ['cName','cContact','cPhone','cAddress','cTaxId'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('cCredit').value = 30;
+  document.getElementById('cId').value = '';
+  
+  if (customerId) {
+    const c = allCustomers.find(x => x.customerId === customerId);
+    if (c) {
+      document.getElementById('customerModalTitle').textContent = 'แก้ไขลูกค้า';
+      document.getElementById('cId').value = c.customerId;
+      document.getElementById('cName').value = c.customerName;
+      document.getElementById('cContact').value = c.contactName || '';
+      document.getElementById('cPhone').value = c.phone || '';
+      document.getElementById('cAddress').value = c.address || '';
+      document.getElementById('cTaxId').value = c.taxId || '';
+      document.getElementById('cCredit').value = c.creditDays || 30;
+    }
+  } else {
+    document.getElementById('customerModalTitle').textContent = 'เพิ่มลูกค้า';
+  }
+  openModal('customerModal');
+}
+
+async function saveCustomer() {
+  const name = document.getElementById('cName').value.trim();
+  if (!name) { showToast('⚠️ กรุณากรอกชื่อร้าน'); return; }
+  
+  const id = document.getElementById('cId').value;
+  const params = {
+    action: id ? 'updateCustomer' : 'addCustomer',
+    customerName: name,
+    contactName: document.getElementById('cContact').value,
+    phone: document.getElementById('cPhone').value,
+    address: document.getElementById('cAddress').value,
+    taxId: document.getElementById('cTaxId').value,
+    creditDays: document.getElementById('cCredit').value
+  };
+  if (id) params.customerId = id;
+  
+  const r = await api(params);
+  if (r.success) {
+    showToast('✅ ' + r.message);
+    closeModal('customerModal');
+    await loadCustomers();
+    renderCustomersPage();
+  }
+}
+
+// ═══════ UTILS ═══════
+function fmtNum(n) { return Number(n||0).toLocaleString('th-TH'); }
+function fmtDate(d) {
+  if (!d) return '-';
+  return new Date(d).toLocaleDateString('th-TH', { year:'numeric', month:'short', day:'numeric' });
+}
+function statusClass(s) {
+  const map = { 'รับออเดอร์':'badge badge-received','ส่งสินค้า':'badge badge-shipped','วางบิล':'badge badge-invoiced','เก็บเงิน':'badge badge-collected','เสร็จสิ้น':'badge badge-done' };
+  return map[s] || 'badge badge-received';
+}
+function rankClass(i) {
+  return ['rank rank-1','rank rank-2','rank rank-3'][i] || 'rank rank-n';
+}
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// Auto login
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('psBossUser');
+  if (saved) {
+    try {
+      currentUser = JSON.parse(saved);
+      if (currentUser.role === 'boss') initApp();
+    } catch(e) {}
+  }
+  document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', e => { if (e.target === el) el.classList.remove('active'); });
+  });
+});
+</script>
+</body>
+</html>
